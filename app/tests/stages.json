@@ -1,0 +1,12 @@
+{
+  "currentPhase": "P1a",
+  "phaseOrder": ["P1a", "P1b", "P1c", "P1d", "P2", "P3"],
+  "stages": [
+    { "name": "preflight", "requiredFrom": "P1a" },
+    { "name": "lint", "requiredFrom": "P1a" },
+    { "name": "typecheck", "requiredFrom": "P1a" },
+    { "name": "vitest", "requiredFrom": "P1a" },
+    { "name": "e2e", "requiredFrom": "P1c" },
+    { "name": "eval", "requiredFrom": "P1d" }
+  ]
+}

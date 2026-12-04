@@ -1,6 +1,6 @@
 # T02c research: Node SQLite, sharp, worker_threads
 
-Scope is limited to the three requested Node topics. Documentation was queried in Context7 before package metadata checks. Runtime checks used Node v24.22.1 and `:memory:` databases only.
+Scope is limited to the three requested Node topics. Documentation was queried in Context7 before package metadata checks. Runtime checks used Node v24.22.1 and `:memory:` databases only. npm version was 11.19.1; no packages were installed.
 
 ## 1. `node:sqlite`
 
@@ -37,7 +37,7 @@ Scope is limited to the three requested Node topics. Documentation was queried i
   db.prepare('SELECT id FROM items WHERE id = :id').get({ id: 7 });
   ```
 
-- **VERIFIED — authorizer:** `DatabaseSync.setAuthorizer(callback)` callback signature is `(actionCode, arg1, arg2, dbName, triggerOrView)`, with a numeric action code and context-dependent `string | null` arguments. The callback returns `constants.SQLITE_OK` (allow), `constants.SQLITE_DENY` (fail the operation), or `constants.SQLITE_IGNORE` (silently ignore the operation). `constants` is exported from `node:sqlite`; it includes both action codes and these return codes. Runtime values observed: `SQLITE_OK = 0`, `SQLITE_DENY = 1`, `SQLITE_IGNORE = 2`, `SQLITE_DELETE = 9`, `SQLITE_READ = 20`.
+- **VERIFIED — authorizer:** `DatabaseSync.setAuthorizer(callback)` callback signature is `(actionCode: number, arg1: string | null, arg2: string | null, dbName: string | null, triggerOrView: string | null) => number`. For `SQLITE_READ`, `arg1` is the table and `arg2` the column. The callback returns `constants.SQLITE_OK` (allow), `constants.SQLITE_DENY` (fail the operation), or `constants.SQLITE_IGNORE` (ignore the operation). `constants` is exported from `node:sqlite`; it includes action codes and return codes. Runtime values observed: `SQLITE_OK = 0`, `SQLITE_DENY = 1`, `SQLITE_IGNORE = 2`, `SQLITE_DELETE = 9`, `SQLITE_READ = 20`.
 
   ```ts
   import { DatabaseSync, constants } from 'node:sqlite';
@@ -62,7 +62,7 @@ Scope is limited to the three requested Node topics. Documentation was queried i
 ## 2. `sharp`
 
 - **Context7 library ID:** `/lovell/sharp`
-- **npm version:** `0.35.6` (`npm view sharp version`). Package metadata reports Node engine `>=20.9.0`; the queried sharp documentation is the current project documentation for this release.
+- **npm version:** `sharp@0.35.6` (`npm view sharp version`); npm CLI v11.19.1. Package metadata reports Node engine `>=20.9.0`; the queried sharp documentation is the current project documentation for this release.
 - **VERIFIED — orientation, resize, JPEG, and output:** `sharp(buf).rotate()` with no angle is a backwards-compatible alias for `.autoOrient()`; it applies EXIF orientation (including mirroring). `.resize({ width, height, fit: 'inside', withoutEnlargement: true })` is valid. `.jpeg({ quality })` selects JPEG output; quality is an integer from 1–100 (default 80). Output metadata is stripped by default (including EXIF/GPS, ICC, XMP and IPTC; output is converted to sRGB). `.toBuffer({ resolveWithObject: true })` resolves to `{ data, info }` where `info` contains output dimensions/format/size. `.metadata()` returns a Promise for input-header metadata without decoding pixels and does not reflect subsequent resize/rotation; its width/height do not account for EXIF orientation.
 
   ```ts
@@ -76,7 +76,7 @@ Scope is limited to the three requested Node topics. Documentation was queried i
     .toBuffer({ resolveWithObject: true });
   ```
 
-- **VERIFIED — Windows x64 prebuilt:** the sharp 0.35.6 package metadata contains optional dependency `@img/sharp-win32-x64` at version `0.35.6`; sharp's install documentation lists Windows x64 among its prebuilt-binary platforms. Therefore a normal npm install that includes optional dependencies uses the prebuilt binary and does not need C++ build tools. Omitting optional dependencies or falling back to a source build changes that; source builds require a C++17 compiler and node-gyp dependencies. `npm install` was not run, as prohibited by the brief. The environment rejected the separate `npm --version` probe, so npm 11 itself was not exercised; the install conclusion is based on the package metadata and sharp's documented install path, not a live install test.
+- **VERIFIED — Windows x64 prebuilt:** the sharp 0.35.6 package metadata contains optional dependency `@img/sharp-win32-x64` at version `0.35.6`; sharp's install documentation lists Windows x64 among its prebuilt-binary platforms. Therefore a normal npm install that includes optional dependencies uses the prebuilt binary and does not need C++ build tools. Omitting optional dependencies or falling back to a source build changes that; source builds require a C++17 compiler and node-gyp dependencies. `npm install` was not run, as prohibited by the brief; the install conclusion is based on package metadata and sharp's documented install path, not a live install test.
 
 - **DIFFERS FROM ADR:** No error found in ADR-001 §2/§3.2. The ADR's `autoOrient` wording is correct; `.rotate()` without an angle is also valid and calls the same orientation behavior. Its metadata-stripping claim is correct.
 
@@ -97,7 +97,7 @@ Scope is limited to the three requested Node topics. Documentation was queried i
   db.close();
   ```
 
-- **VERIFIED — termination during synchronous query:** `worker.terminate()` returns a Promise fulfilled when the worker exits; it does not make synchronous SQLite work interruptible. A live Worker opened its own `:memory:` DB, signalled that it was about to run a recursive CTE, and was terminated while that synchronous query was underway. The termination Promise resolved about 643 ms after the request, with exit code `1` (terminated), rather than immediately. A larger 60-million-row probe exceeded the 20-second shell limit; the successful 1-million-row probe is the measured result. This supports “may finish in the worker before it exits”; do not promise a hard interruption of SQLite's native step.
+- **VERIFIED — termination during synchronous query:** `worker.terminate()` returns a Promise fulfilled when the worker exits; it does not make synchronous SQLite work promptly interruptible. In a live `:memory:` Worker running a 100-million-row recursive CTE, the termination Promise resolved only after the native query finished, about 48.7 seconds later (exit code `1`). A separate 1-million-row probe took about 643 ms to resolve termination; a larger 60-million-row probe exceeded its 20-second shell limit. This supports “may finish in the worker before it exits”; do not promise a hard interruption of SQLite's native step.
 
   ```ts
   import { Worker } from 'node:worker_threads';
@@ -107,4 +107,4 @@ Scope is limited to the three requested Node topics. Documentation was queried i
   const exitCode = await worker.terminate(); // resolves when worker has exited
   ```
 
-- **DIFFERS FROM ADR:** ADR-004 §3.3 and D-41 are consistent with the verified behavior: the worker owns a separate connection, and termination is not a guaranteed interrupt of a synchronous native query. The live timing is illustrative only, not a timeout bound.
+- **DIFFERS FROM ADR:** ADR-004 §3.3 and D-41 correctly state that the worker owns a separate connection and native work may continue during termination. Caution against interpreting “terminates the worker” as a prompt cancellation: awaiting `worker.terminate()` can take until SQLite finishes its native step. If implementation waits for that Promise before returning timeout, it would conflict with TAC-004-03's timeout-response bound; the ADR does not explicitly say to await it.
