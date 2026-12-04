@@ -19,6 +19,16 @@ export type JevCaseContext = {
   conversationNotes?: string;
 };
 
+/** Escapes text placed between tags so it cannot open or close a tag (shared with the agent context). */
+export function escapeForTag(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/** Escapes only angle brackets (free chat text keeps its ampersands). */
+export function escapeAngles(text: string): string {
+  return text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 const NOTES_MAX = 2000;
 const HISTORY_MAX = 5;
 
@@ -47,12 +57,12 @@ function sha256(bytes: Uint8Array): string {
 }
 
 export function buildJevState(ctx: JevCaseContext): { parts: DecisionStatePart[]; stateForStorage: object } {
-  const description = `<customer_text untrusted="true">${ctx.description}</customer_text>`;
+  const description = `<customer_text untrusted="true">${escapeForTag(ctx.description)}</customer_text>`;
   const imageAnalysis = ctx.imageAnalysis ? ctx.imageAnalysis.result : null;
   const flags = ruleFlags(ctx);
   const issues = knownIssueSection(ctx);
   const history = { count: ctx.history.count, last: ctx.history.last.slice(0, HISTORY_MAX) };
-  const notes = ctx.conversationNotes ? ctx.conversationNotes.slice(-NOTES_MAX) : undefined;
+  const notes = ctx.conversationNotes ? escapeAngles(ctx.conversationNotes.slice(-NOTES_MAX)) : undefined;
 
   const texts: string[] = [
     `case_type: ${ctx.caseType}`,

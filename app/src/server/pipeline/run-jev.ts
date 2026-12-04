@@ -21,7 +21,7 @@ import { ApiError } from '@/server/http/errors';
 import { jevClient, type JevCaseContext } from '@/server/jev';
 import { toStepError } from '@/server/openrouter/errors';
 import { refreshPolicy } from './policy-refresh';
-import { assertStillOpen, claimStep, markFailed, setStepStatus, stepFailureMessage } from './steps';
+import { abandonClaim, assertClaimCurrent, assertStillOpen, claimStep, setStepStatus } from './steps';
 
 export interface JevStepResult {
   step: 'jev';
@@ -51,7 +51,7 @@ function summarize(judgments: JevJudgment[]): string {
 }
 
 export async function runJev(db: Db, caseId: number): Promise<JevStepResult> {
-  const record = claimStep(db, caseId, 'jev');
+  const { record, attempts } = claimStep(db, caseId, 'jev');
   try {
     const evaluation = getLatestRuleEvaluation(db, caseId)!;
     const isRerun = getLatestJevRun(db, caseId) !== null;
@@ -70,6 +70,7 @@ export async function runJev(db: Db, caseId: number): Promise<JevStepResult> {
     const out = await jevClient.run(ctx);
     return withTransaction(db, () => {
       assertStillOpen(db, caseId);
+      assertClaimCurrent(db, caseId, 'jev', attempts);
       const version = insertJevRun(db, caseId, {
         modelRequested: out.modelRequested,
         modelSnapshot: out.modelSnapshot,
@@ -90,9 +91,6 @@ export async function runJev(db: Db, caseId: number): Promise<JevStepResult> {
       return { step: 'jev' as const, status: 'done' as const, jevRun: getLatestJevRun(db, caseId)!, policyOutcome };
     });
   } catch (e) {
-    if (e instanceof ApiError) throw e;
-    const error = toStepError(e);
-    markFailed(db, caseId, 'jev', error);
-    throw new ApiError(error.httpStatus, error.code, stepFailureMessage('jev', error.code));
+    throw abandonClaim(db, caseId, 'jev', attempts, e instanceof ApiError ? null : toStepError(e));
   }
 }

@@ -66,7 +66,7 @@ export function prepareProposal(
 /** Call inside the transaction that stores the assistant message (the FK needs the message row first). */
 export function persistProposals(db: Db, caseId: number, prepared: PreparedProposal[]): void {
   for (const { proposal, policyOutcomeId } of prepared) {
-    insertProposal(db, caseId, {
+    const stored = insertProposal(db, caseId, {
       decision: proposal.decision,
       outcome: proposal.outcome,
       citedRuleIds: proposal.citedRuleIds,
@@ -79,6 +79,8 @@ export function persistProposals(db: Db, caseId: number, prepared: PreparedPropo
       messageId: proposal.messageId,
       policyOutcomeId,
     });
+    // The tool result and the data-proposal part reported `proposal.version`; never store a different one.
+    if (stored !== proposal.version) throw new Error(`Wersja propozycji ${stored} różni się od zgłoszonej ${proposal.version}`);
   }
 }
 

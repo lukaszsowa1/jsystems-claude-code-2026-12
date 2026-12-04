@@ -14,7 +14,7 @@ import { ApiError } from '@/server/http/errors';
 import { analyzeImage } from '@/server/image-analysis';
 import { toStepError } from '@/server/openrouter/errors';
 import { refreshPolicy } from './policy-refresh';
-import { assertStillOpen, claimStep, markFailed, setStepStatus, stepFailureMessage } from './steps';
+import { abandonClaim, assertClaimCurrent, assertStillOpen, claimStep, setStepStatus } from './steps';
 
 export interface ImageStepResult {
   step: 'image_analysis';
@@ -24,7 +24,7 @@ export interface ImageStepResult {
 }
 
 export async function runImageAnalysis(db: Db, caseId: number): Promise<ImageStepResult> {
-  const record = claimStep(db, caseId, 'image_analysis');
+  const { record, attempts } = claimStep(db, caseId, 'image_analysis');
   try {
     const image = getCaseImage(db, caseId);
     const facts = getLatestRuleEvaluation(db, caseId)?.facts;
@@ -38,15 +38,14 @@ export async function runImageAnalysis(db: Db, caseId: number): Promise<ImageSte
     });
     return withTransaction(db, () => {
       assertStillOpen(db, caseId);
+      assertClaimCurrent(db, caseId, 'image_analysis', attempts);
       insertImageAnalysis(db, caseId, result.analysis, result.modelId);
       setStepStatus(db, caseId, 'image_analysis', 'done');
       const policyOutcome = refreshPolicy(db, caseId);
       return { step: 'image_analysis' as const, status: 'done' as const, imageAnalysis: getLatestImageAnalysis(db, caseId)!, policyOutcome };
     });
   } catch (e) {
-    if (e instanceof ApiError) throw e; // case closed during the call: nothing is stored
-    const error = toStepError(e);
-    markFailed(db, caseId, 'image_analysis', error);
-    throw new ApiError(error.httpStatus, error.code, stepFailureMessage('image_analysis', error.code));
+    // Closed case or superseded claim: nothing is stored; a still-current claim never stays `running`.
+    throw abandonClaim(db, caseId, 'image_analysis', attempts, e instanceof ApiError ? null : toStepError(e));
   }
 }

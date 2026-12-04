@@ -5,9 +5,9 @@ import { z } from 'zod';
 import type { ChatUIMessage } from '@/lib/chat-types';
 import type { StoredMessage } from '@/server/db';
 import { ApiError } from '@/server/http/errors';
+import { escapeAngles, escapeForTag } from '@/server/jev/state';
 
 export const CHAT_MESSAGE_MAX_LENGTH = 4000;
-export const SYSTEM_EVENT_PREFIX = '[Zdarzenie systemowe] ';
 /** Synthetic user turn that opens the conversation for the model (never stored, never shown). */
 export const INITIAL_USER_PROMPT =
   'Zgłoszenie jest gotowe do oceny. Przygotuj pierwszą wiadomość z propozycją decyzji zgodnie z instrukcją.';
@@ -47,12 +47,24 @@ export function parseChatBody(body: unknown): ChatRequest {
   return { kind: 'message', text };
 }
 
-/** Stored messages as UI messages; system events become user-role notes for the model. */
+const textOfParts = (parts: unknown[]): string =>
+  parts.flatMap((p) => ((p as { type?: unknown }).type === 'text' ? [String((p as { text: unknown }).text)] : [])).join('\n');
+
+/**
+ * Stored messages as UI messages for the model. System events become user-role notes wrapped in
+ * `<system_event>` with escaped content; user text has `<` and `>` escaped, so the user cannot type the marker.
+ */
 export function toChatMessages(stored: StoredMessage[]): ChatUIMessage[] {
   return stored.map((m) => {
     if (m.role === 'system_event') {
-      const text = m.parts.flatMap((p) => ((p as { type?: unknown; text?: unknown }).type === 'text' ? [String((p as { text: unknown }).text)] : [])).join('\n');
-      return { id: m.id, role: 'user' as const, parts: [{ type: 'text' as const, text: `${SYSTEM_EVENT_PREFIX}${text}` }] };
+      return { id: m.id, role: 'user' as const, parts: [{ type: 'text' as const, text: `<system_event>${escapeForTag(textOfParts(m.parts))}</system_event>` }] };
+    }
+    if (m.role === 'user') {
+      const parts = m.parts.map((p) => {
+        const part = p as { type?: unknown; text?: unknown };
+        return part.type === 'text' && typeof part.text === 'string' ? { ...part, text: escapeAngles(part.text) } : p;
+      });
+      return { id: m.id, role: 'user' as const, parts } as ChatUIMessage;
     }
     return { id: m.id, role: m.role, parts: m.parts } as ChatUIMessage;
   });
@@ -60,6 +72,11 @@ export function toChatMessages(stored: StoredMessage[]): ChatUIMessage[] {
 
 export function userChatMessage(id: string, text: string): ChatUIMessage {
   return { id, role: 'user', parts: [{ type: 'text', text }] };
+}
+
+/** The new user message as the model sees it (angle brackets escaped); the stored copy stays raw. */
+export function modelUserMessage(id: string, text: string): ChatUIMessage {
+  return userChatMessage(id, escapeAngles(text));
 }
 
 /** Model messages: a leading assistant message gets the synthetic opening user turn; data parts are skipped. */

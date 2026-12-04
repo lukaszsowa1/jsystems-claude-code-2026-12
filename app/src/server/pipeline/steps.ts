@@ -45,13 +45,57 @@ export function assertStillOpen(db: Db, caseId: number): void {
   if (loadCase(db, caseId).status !== 'open') throw new ApiError(409, 'CASE_CLOSED', 'Zgłoszenie jest zamknięte');
 }
 
+/** A claim on a step: the case as loaded and the `attempts` value the claim produced. */
+export interface StepClaim {
+  record: CaseRecord;
+  attempts: number;
+}
+
+export function stepAttempts(db: Db, caseId: number, step: StepName): number {
+  return getSteps(db, caseId).find((s) => s.step === step)?.attempts ?? 0;
+}
+
 /** Atomically checks the state machine and marks the step `running` (attempts + 1). Prevents double submit. */
-export function claimStep(db: Db, caseId: number, step: RunnableStep): CaseRecord {
+export function claimStep(db: Db, caseId: number, step: RunnableStep): StepClaim {
   return withTransaction(db, () => {
     const record = loadCase(db, caseId);
     assertCanRun(step, stepStates(db, caseId), record.status);
     setStep(db, caseId, step, { status: 'running' });
-    return record;
+    return { record, attempts: stepAttempts(db, caseId, step) };
+  });
+}
+
+/** True while the step is still `running` with the `attempts` value that was claimed. */
+export function isClaimCurrent(db: Db, caseId: number, step: StepName, attempts: number): boolean {
+  const s = getSteps(db, caseId).find((x) => x.step === step);
+  return s !== undefined && s.status === 'running' && s.attempts === attempts;
+}
+
+export const STEP_SUPERSEDED_MESSAGE = 'Wynik kroku jest nieaktualny — krok został uruchomiony ponownie';
+
+/** Call inside the transaction that stores a result: a result of a superseded claim is never stored. */
+export function assertClaimCurrent(db: Db, caseId: number, step: StepName, attempts: number): void {
+  if (!isClaimCurrent(db, caseId, step, attempts)) throw new ApiError(409, 'STEP_SUPERSEDED', STEP_SUPERSEDED_MESSAGE);
+}
+
+/**
+ * A claimed step could not store its result (error, closed case or superseded claim). Writes the terminal state
+ * only while the claim is still current: `CASE_CLOSED` when the case was closed meanwhile, else the given error.
+ * Never leaves a current claim `running`. Returns the ApiError to throw.
+ */
+export function abandonClaim(db: Db, caseId: number, step: StepName, attempts: number, error: StepError | null): ApiError {
+  return withTransaction(db, () => {
+    const closed = loadCase(db, caseId).status !== 'open';
+    const current = isClaimCurrent(db, caseId, step, attempts);
+    if (current && closed) {
+      setStep(db, caseId, step, { status: 'failed', errorCode: 'CASE_CLOSED', errorMessage: 'Zgłoszenie zostało zamknięte w trakcie kroku' });
+    } else if (current && error) {
+      markFailed(db, caseId, step, error);
+    }
+    if (closed) return new ApiError(409, 'CASE_CLOSED', 'Zgłoszenie jest zamknięte');
+    if (!current) return new ApiError(409, 'STEP_SUPERSEDED', STEP_SUPERSEDED_MESSAGE);
+    if (error) return new ApiError(error.httpStatus, error.code, stepFailureMessage(step, error.code));
+    return new ApiError(409, 'STEP_SUPERSEDED', STEP_SUPERSEDED_MESSAGE);
   });
 }
 

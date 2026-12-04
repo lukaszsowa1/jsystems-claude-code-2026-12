@@ -15,10 +15,11 @@ import { getConfig } from '@/server/config';
 import { appendMessages, listMessages, setStep, withTransaction, type NewMessage } from '@/server/db';
 import type { Db } from '@/server/db/repositories/shared';
 import { agentModel, costOf, StepError, stepSignal, toStepError } from '@/server/openrouter';
-import { markFailed, stepFailureMessage } from '@/server/pipeline/steps';
+import { ApiError } from '@/server/http/errors';
+import { abandonClaim, assertClaimCurrent, assertStillOpen, stepAttempts, stepFailureMessage } from '@/server/pipeline/steps';
 import { recordModelCall } from '@/server/telemetry/model-ledger';
 import { buildCaseContextBlock, loadContextData } from './context';
-import { toChatMessages, toModelMessages, userChatMessage } from './history';
+import { modelUserMessage, toChatMessages, toModelMessages, userChatMessage } from './history';
 import { buildSystemPrompt } from './prompt';
 import { createAgentTools, persistProposals, prepareProposal, type PreparedProposal, type StoredProposalView } from './tools';
 
@@ -34,15 +35,41 @@ export interface AgentTurn {
 
 type Chunk = InferUIMessageChunk<ChatUIMessage>;
 
+// One streaming chat turn per case (in-process). The entry is removed when the turn ends; a timer frees it
+// if the response is never consumed (no onEnd).
+const activeTurns = new Map<number, Promise<void>>();
+
+function acquireTurn(caseId: number, safetyMs: number): () => void {
+  if (activeTurns.has(caseId)) {
+    throw new ApiError(409, 'CHAT_BUSY', 'Asystent odpowiada na poprzednią wiadomość — poczekaj na zakończenie');
+  }
+  let done!: () => void;
+  const promise = new Promise<void>((resolve) => (done = resolve));
+  activeTurns.set(caseId, promise);
+  const timer = setTimeout(release, 2 * safetyMs + 30_000);
+  timer.unref();
+  function release(): void {
+    clearTimeout(timer);
+    if (activeTurns.get(caseId) === promise) activeTurns.delete(caseId);
+    done();
+  }
+  return release;
+}
+
 const proposalChunk = (p: StoredProposalView): Chunk => ({ type: 'data-proposal', id: `proposal-${p.version}`, data: p });
 
 export function agentStreamResponse(turn: AgentTurn): Response {
   const { db, caseId, kind } = turn;
   const config = getConfig();
+  const releaseTurn = kind === 'chat' ? acquireTurn(caseId, config.stepTimeoutMs) : () => {};
+  // The initial turn owns the `running` claim set by the caller; a result is stored only while it is current.
+  const claimedAttempts = kind === 'initial' ? stepAttempts(db, caseId, 'agent') : 0;
   const assistantId = randomUUID();
   const userMessage = kind === 'chat' ? userChatMessage(randomUUID(), turn.userText ?? '') : null;
   const stored = toChatMessages(listMessages(db, caseId));
   const originalMessages = userMessage ? [...stored, userMessage] : stored;
+  // The model sees the new user text with angle brackets escaped; the stored copy stays raw.
+  const modelHistory = userMessage ? [...stored, modelUserMessage(userMessage.id, turn.userText ?? '')] : stored;
   const signal = AbortSignal.any([stepSignal(), ...(turn.signal ? [turn.signal] : [])]);
 
   let failure: StepError | null = null;
@@ -64,7 +91,7 @@ export function agentStreamResponse(turn: AgentTurn): Response {
           productId: data.facts.productId,
           contextBlock: buildCaseContextBlock(data),
         });
-        const messages = await toModelMessages(originalMessages);
+        const messages = await toModelMessages(modelHistory);
         const tools = createAgentTools({
           db,
           caseId,
@@ -157,21 +184,31 @@ export function agentStreamResponse(turn: AgentTurn): Response {
       }
     },
     onEnd: ({ responseMessage }) => {
-      if (!completed || failure) {
-        if (kind === 'initial') markFailed(db, caseId, 'agent', failure ?? new StepError('UPSTREAM_ERROR', 'Połączenie zostało przerwane'));
-        return;
-      }
       try {
-        withTransaction(db, () => {
-          const rows: NewMessage[] = [{ id: assistantId, role: 'assistant', parts: responseMessage.parts }];
-          if (userMessage) rows.unshift({ id: userMessage.id, role: 'user', parts: userMessage.parts });
-          appendMessages(db, caseId, rows);
-          persistProposals(db, caseId, prepared);
-          if (kind === 'initial') setStep(db, caseId, 'agent', { status: 'done' });
-        });
-      } catch (e) {
-        console.error('[agent] could not store the turn', e instanceof Error ? e.message : 'unknown');
-        if (kind === 'initial') markFailed(db, caseId, 'agent', toStepError(e));
+        if (!completed || failure) {
+          if (kind === 'initial') {
+            abandonClaim(db, caseId, 'agent', claimedAttempts, failure ?? new StepError('UPSTREAM_ERROR', 'Połączenie zostało przerwane'));
+          }
+          return;
+        }
+        try {
+          withTransaction(db, () => {
+            // Same transaction as the writes: a case closed while streaming gets nothing stored.
+            assertStillOpen(db, caseId);
+            if (kind === 'initial') assertClaimCurrent(db, caseId, 'agent', claimedAttempts);
+            const rows: NewMessage[] = [{ id: assistantId, role: 'assistant', parts: responseMessage.parts }];
+            if (userMessage) rows.unshift({ id: userMessage.id, role: 'user', parts: userMessage.parts });
+            appendMessages(db, caseId, rows);
+            persistProposals(db, caseId, prepared);
+            if (kind === 'initial') setStep(db, caseId, 'agent', { status: 'done' });
+          });
+        } catch (e) {
+          if (!(e instanceof ApiError)) console.error('[agent] could not store the turn', e instanceof Error ? e.message : 'unknown');
+          // Closed case or superseded claim: terminal state only while the claim is still current.
+          if (kind === 'initial') abandonClaim(db, caseId, 'agent', claimedAttempts, e instanceof ApiError ? null : toStepError(e));
+        }
+      } finally {
+        releaseTurn();
       }
     },
   });

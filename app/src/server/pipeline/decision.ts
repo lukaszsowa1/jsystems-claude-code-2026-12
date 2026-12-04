@@ -1,7 +1,7 @@
 // POST /decision (PRD AC-41, AC-42, AC-43): confirm the current proposal or override it, closing the case.
 import { FinalDecisionInputSchema, type FinalDecisionInput } from '@/domain/types';
 import { t } from '@/lib/messages-pl';
-import { closeCase, DbError, getFinalDecision, getLatestProposal, withTransaction, type StoredFinalDecision } from '@/server/db';
+import { closeCase, DbError, getFinalDecision, getLatestPolicyOutcome, getLatestProposal, withTransaction, type StoredFinalDecision } from '@/server/db';
 import type { Db } from '@/server/db/repositories/shared';
 import { ApiError } from '@/server/http/errors';
 import { loadCase } from './steps';
@@ -26,6 +26,13 @@ export function submitDecision(db: Db, caseId: number, readBody: () => unknown):
       if (input.action === 'confirm') {
         if (!proposal || proposal.decision === null) {
           throw new ApiError(409, 'NO_PROPOSAL', 'Brak propozycji decyzji do zatwierdzenia');
+        }
+        if (proposal.policyOutcomeId !== getLatestPolicyOutcome(db, caseId)?.id) {
+          throw new ApiError(
+            409,
+            'PROPOSAL_OUTDATED',
+            'Propozycja jest nieaktualna — poproś asystenta o nową propozycję lub zmień decyzję ręcznie',
+          );
         }
         closeCase(db, caseId, { decision: proposal.decision, source: 'ai', proposalId: proposal.id, overrideReason: null });
       } else {

@@ -1,3 +1,4 @@
+import { staleLimitMs } from '@/server/pipeline/view-model';
 import type { DatabaseSync } from 'node:sqlite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { GET as getCaseImage } from '@/app/api/cases/[id]/image/route';
@@ -117,7 +118,7 @@ describe('GET /api/cases/{id}', () => {
   it('reports and persists a stale running step as failed with UPSTREAM_TIMEOUT', async () => {
     setStep(db, ids[1], 'image_analysis', { status: 'running' });
     db.prepare("UPDATE app_case_steps SET updated_at = ? WHERE case_id = ? AND step = 'image_analysis'").run(
-      new Date(Date.now() - getConfig().stepTimeoutMs - 5000).toISOString(),
+      new Date(Date.now() - staleLimitMs(getConfig().stepTimeoutMs) - 5000).toISOString(),
       ids[1],
     );
     const vm = (await (await getCaseById(getRequest(`/api/cases/${ids[1]}`), idContext(ids[1]))).json()) as Json;
@@ -176,7 +177,7 @@ describe('GET /api/cases', () => {
   it('does not persist a stale step of a closed case (AC-43)', async () => {
     setStep(db, ids[0], 'jev', { status: 'running' });
     db.prepare("UPDATE app_case_steps SET updated_at = ? WHERE case_id = ? AND step = 'jev'").run(
-      new Date(Date.now() - getConfig().stepTimeoutMs - 5000).toISOString(),
+      new Date(Date.now() - staleLimitMs(getConfig().stepTimeoutMs) - 5000).toISOString(),
       ids[0],
     );
     const vm = (await (await getCaseById(getRequest(`/api/cases/${ids[0]}`), idContext(ids[0]))).json()) as Json;

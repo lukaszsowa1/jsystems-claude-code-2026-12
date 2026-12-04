@@ -20,6 +20,7 @@ import {
   listProposals,
 } from '@/server/db';
 import type { Db } from '@/server/db/repositories/shared';
+import { escapeForTag } from '@/server/jev/state';
 import { stepStates } from '@/server/pipeline/steps';
 
 export interface ContextData {
@@ -39,10 +40,7 @@ export interface ContextData {
   proposals: ProposalRecord[];
 }
 
-/** Escapes text placed between tags so it cannot open or close a tag. */
-export function escapeForTag(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
+export { escapeForTag };
 
 /** JSON for a prompt: `<` and `>` become unicode escapes (still valid JSON), so no string can forge a tag. */
 function safeJson(value: unknown): string {

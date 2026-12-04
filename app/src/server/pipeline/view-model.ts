@@ -48,6 +48,10 @@ export interface CaseViewModel {
 }
 
 const TIMEOUT_CODE = 'UPSTREAM_TIMEOUT';
+const STALE_MARGIN_MS = 30_000;
+
+/** The image step retries once inside its claim, so a live step can run for 2 x the step timeout. */
+export const staleLimitMs = (timeoutMs: number): number => 2 * timeoutMs + STALE_MARGIN_MS;
 
 /**
  * A step stuck in `running` for longer than STEP_TIMEOUT_MS (server restart, lost request) is
@@ -55,7 +59,7 @@ const TIMEOUT_CODE = 'UPSTREAM_TIMEOUT';
  */
 function loadSteps(db: Db, record: CaseRecord, timeoutMs: number, now: number): StepView[] {
   return getSteps(db, record.id).map((s) => {
-    const stale = s.status === 'running' && now - Date.parse(s.updatedAt) > timeoutMs;
+    const stale = s.status === 'running' && now - Date.parse(s.updatedAt) > staleLimitMs(timeoutMs);
     if (stale) {
       const message = t.STEP_FAILED(t.STEP_LABELS[s.step]);
       if (record.status === 'open') setStep(db, record.id, s.step, { status: 'failed', errorCode: TIMEOUT_CODE, errorMessage: message });
