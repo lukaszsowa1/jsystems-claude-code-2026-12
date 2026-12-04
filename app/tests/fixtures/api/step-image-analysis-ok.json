@@ -1,0 +1,60 @@
+{
+  "capture": {
+    "date": "2026-12-04",
+    "request": "POST /api/cases/3/steps/image_analysis",
+    "httpStatus": 200,
+    "target": "npm run dev on localhost:3121, real OpenRouter model and Jev, synthetic case",
+    "appCommit": "19f0f71"
+  },
+  "body": {
+    "step": "image_analysis",
+    "status": "done",
+    "imageAnalysis": {
+      "kind": "complaint",
+      "result": {
+        "deviceVisible": true,
+        "deviceMatchesCategory": "yes",
+        "damageVisible": false,
+        "damageTypes": [],
+        "damageLocation": "not_visible",
+        "likelyCause": "unknown",
+        "showsReportedProblem": "not_visible",
+        "observations": "Na zdjęciu widoczny jest laptop. Obudowa, ekran i klawiatura nie wykazują wyraźnych uszkodzeń fizycznych. Problem z baterią nie jest możliwy do oceny na podstawie widocznego obrazu.",
+        "assessmentConfidence": "medium"
+      },
+      "id": 1,
+      "modelId": "openai/gpt-6-luna",
+      "createdAt": "2026-12-04T10:11:10.555Z"
+    },
+    "policyOutcome": {
+      "id": 4,
+      "caseId": 3,
+      "version": 2,
+      "ruleEvaluationId": 3,
+      "jevRunId": null,
+      "outcome": {
+        "decision": null,
+        "outcome": null,
+        "hard": false,
+        "appliedRuleIds": [
+          "C6"
+        ],
+        "knownIssueId": null,
+        "routing": "human",
+        "routingReasons": [
+          {
+            "code": "PHOTO_NEEDS_DEFECT",
+            "text": "potrzebne zdjęcie pokazujące usterkę"
+          },
+          {
+            "code": "NO_DECISION",
+            "text": "nie udało się wyprowadzić decyzji"
+          }
+        ],
+        "usedJudgments": [],
+        "belowThreshold": []
+      },
+      "createdAt": "2026-12-04T10:11:10.562Z"
+    }
+  }
+}

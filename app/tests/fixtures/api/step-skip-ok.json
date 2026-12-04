@@ -1,0 +1,54 @@
+{
+  "capture": {
+    "date": "2026-12-04",
+    "request": "POST /api/cases/4/steps/image_analysis/skip",
+    "httpStatus": 200,
+    "target": "npm run dev on localhost:3121, real OpenRouter model and Jev, synthetic case",
+    "appCommit": "19f0f71"
+  },
+  "body": {
+    "steps": [
+      {
+        "step": "image_analysis",
+        "status": "skipped",
+        "attempts": 0
+      },
+      {
+        "step": "jev",
+        "status": "pending",
+        "attempts": 0
+      },
+      {
+        "step": "agent",
+        "status": "pending",
+        "attempts": 0
+      }
+    ],
+    "policyOutcome": {
+      "id": 7,
+      "caseId": 4,
+      "version": 2,
+      "ruleEvaluationId": 4,
+      "jevRunId": null,
+      "outcome": {
+        "decision": "reject",
+        "outcome": "none",
+        "hard": true,
+        "appliedRuleIds": [
+          "R5"
+        ],
+        "knownIssueId": null,
+        "routing": "human",
+        "routingReasons": [
+          {
+            "code": "ORDER_UNVERIFIED",
+            "text": "zamówienie niezweryfikowane"
+          }
+        ],
+        "usedJudgments": [],
+        "belowThreshold": []
+      },
+      "createdAt": "2026-12-04T10:12:27.969Z"
+    }
+  }
+}

@@ -1,0 +1,641 @@
+{
+  "capture": {
+    "date": "2026-12-04",
+    "request": "GET /api/cases/3",
+    "target": "npm run dev on localhost:3121, real OpenRouter model and Jev, synthetic case",
+    "appCommit": "19f0f71",
+    "note": "after POST /decision confirm"
+  },
+  "body": {
+    "case": {
+      "id": 3,
+      "caseNumber": "HSD-000003",
+      "createdAt": "2026-12-04T10:10:48.127Z",
+      "updatedAt": "2026-12-04T10:11:47.443Z",
+      "businessDate": "2026-07-01",
+      "type": "complaint",
+      "reasonCategory": "battery issue",
+      "orderNumberInput": "4884",
+      "orderState": "verified_completed",
+      "orderId": 4884,
+      "productId": 1,
+      "customerId": 372,
+      "formCategory": "laptop",
+      "formModel": "Nexon X15",
+      "formPurchaseDate": "2026-06-22",
+      "effectivePurchaseDate": "2026-06-22",
+      "description": "Bateria wytrzymuje tylko godzine pracy",
+      "image": {
+        "originalType": "webp",
+        "originalBytes": 165974,
+        "width": 863,
+        "height": 843,
+        "bytes": 183600
+      },
+      "status": "closed",
+      "configSnapshot": {
+        "businessDate": "2026-07-01",
+        "visionModel": "openai/gpt-6-luna",
+        "agentModel": "openai/gpt-6-luna",
+        "jevModel": "typesafe/jev-1.13",
+        "thresholds": {
+          "known_issue_match": 0.8,
+          "user_caused_damage": 0.8,
+          "recommended_decision": 0.8,
+          "next_step": 0.8
+        },
+        "image": {
+          "maxUploadBytes": 10485760,
+          "maxDimension": 1568,
+          "jpegQuality": 80
+        }
+      },
+      "form": {
+        "orderNumber": "4884",
+        "category": "laptop",
+        "model": "Nexon X15",
+        "purchaseDate": "2026-06-22",
+        "description": "Bateria wytrzymuje tylko godzine pracy"
+      },
+      "facts": {
+        "orderState": "verified_completed",
+        "orderNumberInput": "4884",
+        "orderId": 4884,
+        "orderStatus": "completed",
+        "orderDate": "2026-06-22",
+        "customerId": 372,
+        "customerName": "Katarzyna Fernandez",
+        "productId": 1,
+        "productName": "Nexon X15",
+        "productCategory": "laptop",
+        "effectivePurchaseDate": "2026-06-22",
+        "orderWarnings": [],
+        "history": {
+          "count": 1,
+          "last": [
+            {
+              "date": "2025-04-12",
+              "productName": "Pixelon Mini 20",
+              "type": "complaint",
+              "reasonCategory": "manufacturing defect",
+              "decision": "accept",
+              "source": "historical"
+            }
+          ]
+        }
+      }
+    },
+    "steps": [
+      {
+        "step": "image_analysis",
+        "status": "done",
+        "attempts": 1
+      },
+      {
+        "step": "jev",
+        "status": "done",
+        "attempts": 1
+      },
+      {
+        "step": "agent",
+        "status": "done",
+        "attempts": 1
+      }
+    ],
+    "ruleResults": {
+      "latest": {
+        "id": 3,
+        "caseId": 3,
+        "version": 1,
+        "facts": {
+          "orderState": "verified_completed",
+          "orderNumberInput": "4884",
+          "orderId": 4884,
+          "orderStatus": "completed",
+          "orderDate": "2026-06-22",
+          "customerId": 372,
+          "customerName": "Katarzyna Fernandez",
+          "productId": 1,
+          "productName": "Nexon X15",
+          "productCategory": "laptop",
+          "effectivePurchaseDate": "2026-06-22",
+          "orderWarnings": [],
+          "history": {
+            "count": 1,
+            "last": [
+              {
+                "date": "2025-04-12",
+                "productName": "Pixelon Mini 20",
+                "type": "complaint",
+                "reasonCategory": "manufacturing defect",
+                "decision": "accept",
+                "source": "historical"
+              }
+            ]
+          }
+        },
+        "results": {
+          "businessDate": "2026-07-01",
+          "effectivePurchaseDate": "2026-06-22",
+          "items": [
+            {
+              "ruleId": "ORDER",
+              "status": "pass",
+              "code": "verified_completed",
+              "value": "completed",
+              "labelPl": "Zamówienie zweryfikowane — zrealizowane"
+            },
+            {
+              "ruleId": "DAYS_SINCE_PURCHASE",
+              "status": "pass",
+              "code": "days_since_purchase",
+              "value": 9,
+              "labelPl": "9 dni od zakupu"
+            },
+            {
+              "ruleId": "RETURN_WINDOW",
+              "status": "not_applicable",
+              "code": "not_applicable",
+              "value": null,
+              "labelPl": "Dotyczy tylko zwrotów"
+            },
+            {
+              "ruleId": "WARRANTY",
+              "status": "pass",
+              "code": "active",
+              "value": "2028-06-22",
+              "labelPl": "Gwarancja aktywna (do 2028-06-22)"
+            },
+            {
+              "ruleId": "TRANSPORT_WINDOW",
+              "status": "not_applicable",
+              "code": "not_applicable",
+              "value": null,
+              "labelPl": "Dotyczy tylko uszkodzeń w transporcie"
+            },
+            {
+              "ruleId": "PRODUCT_CARD",
+              "status": "pass",
+              "code": "present",
+              "value": "nexon-x15.md",
+              "labelPl": "Karta produktu: nexon-x15.md"
+            },
+            {
+              "ruleId": "KNOWN_ISSUES",
+              "status": "pass",
+              "code": "issues_listed",
+              "value": 1,
+              "labelPl": "Znane problemy na karcie produktu: 1"
+            }
+          ],
+          "knownIssues": [
+            {
+              "issueId": "nexon-x15-battery",
+              "productId": 1,
+              "cardFile": "nexon-x15.md",
+              "classification": "qualifying",
+              "remedy": "battery_or_device_replacement",
+              "dateCondition": {
+                "kind": "purchasedOnOrAfter",
+                "date": "2025-10-01"
+              },
+              "dateConditionMet": true,
+              "cardQuote": "Znany problem: w partiach produkcyjnych 2025-Q4 i 2026 przyspieszona degradacja ogniwa baterii - objawy: spadek do <60% pojemnosci w 6 miesiecy, nagle wylaczenia przy 20-30% wskazania. Reklamacje z tym objawem kwalifikuja sie do wymiany baterii lub urzadzenia w ramach gwarancji."
+            }
+          ],
+          "derived": {
+            "orderState": "verified_completed",
+            "orderStatus": "completed",
+            "daysSincePurchase": 9,
+            "returnWindow": "not_applicable",
+            "warranty": "active",
+            "transportWindow": "not_applicable",
+            "productCard": "present"
+          }
+        },
+        "trigger": "created",
+        "createdAt": "2026-12-04T10:10:48.127Z"
+      },
+      "versions": [
+        {
+          "id": 3,
+          "caseId": 3,
+          "version": 1,
+          "facts": {
+            "orderState": "verified_completed",
+            "orderNumberInput": "4884",
+            "orderId": 4884,
+            "orderStatus": "completed",
+            "orderDate": "2026-06-22",
+            "customerId": 372,
+            "customerName": "Katarzyna Fernandez",
+            "productId": 1,
+            "productName": "Nexon X15",
+            "productCategory": "laptop",
+            "effectivePurchaseDate": "2026-06-22",
+            "orderWarnings": [],
+            "history": {
+              "count": 1,
+              "last": [
+                {
+                  "date": "2025-04-12",
+                  "productName": "Pixelon Mini 20",
+                  "type": "complaint",
+                  "reasonCategory": "manufacturing defect",
+                  "decision": "accept",
+                  "source": "historical"
+                }
+              ]
+            }
+          },
+          "results": {
+            "businessDate": "2026-07-01",
+            "effectivePurchaseDate": "2026-06-22",
+            "items": [
+              {
+                "ruleId": "ORDER",
+                "status": "pass",
+                "code": "verified_completed",
+                "value": "completed",
+                "labelPl": "Zamówienie zweryfikowane — zrealizowane"
+              },
+              {
+                "ruleId": "DAYS_SINCE_PURCHASE",
+                "status": "pass",
+                "code": "days_since_purchase",
+                "value": 9,
+                "labelPl": "9 dni od zakupu"
+              },
+              {
+                "ruleId": "RETURN_WINDOW",
+                "status": "not_applicable",
+                "code": "not_applicable",
+                "value": null,
+                "labelPl": "Dotyczy tylko zwrotów"
+              },
+              {
+                "ruleId": "WARRANTY",
+                "status": "pass",
+                "code": "active",
+                "value": "2028-06-22",
+                "labelPl": "Gwarancja aktywna (do 2028-06-22)"
+              },
+              {
+                "ruleId": "TRANSPORT_WINDOW",
+                "status": "not_applicable",
+                "code": "not_applicable",
+                "value": null,
+                "labelPl": "Dotyczy tylko uszkodzeń w transporcie"
+              },
+              {
+                "ruleId": "PRODUCT_CARD",
+                "status": "pass",
+                "code": "present",
+                "value": "nexon-x15.md",
+                "labelPl": "Karta produktu: nexon-x15.md"
+              },
+              {
+                "ruleId": "KNOWN_ISSUES",
+                "status": "pass",
+                "code": "issues_listed",
+                "value": 1,
+                "labelPl": "Znane problemy na karcie produktu: 1"
+              }
+            ],
+            "knownIssues": [
+              {
+                "issueId": "nexon-x15-battery",
+                "productId": 1,
+                "cardFile": "nexon-x15.md",
+                "classification": "qualifying",
+                "remedy": "battery_or_device_replacement",
+                "dateCondition": {
+                  "kind": "purchasedOnOrAfter",
+                  "date": "2025-10-01"
+                },
+                "dateConditionMet": true,
+                "cardQuote": "Znany problem: w partiach produkcyjnych 2025-Q4 i 2026 przyspieszona degradacja ogniwa baterii - objawy: spadek do <60% pojemnosci w 6 miesiecy, nagle wylaczenia przy 20-30% wskazania. Reklamacje z tym objawem kwalifikuja sie do wymiany baterii lub urzadzenia w ramach gwarancji."
+              }
+            ],
+            "derived": {
+              "orderState": "verified_completed",
+              "orderStatus": "completed",
+              "daysSincePurchase": 9,
+              "returnWindow": "not_applicable",
+              "warranty": "active",
+              "transportWindow": "not_applicable",
+              "productCard": "present"
+            }
+          },
+          "trigger": "created",
+          "createdAt": "2026-12-04T10:10:48.127Z"
+        }
+      ]
+    },
+    "imageAnalysis": {
+      "kind": "complaint",
+      "result": {
+        "deviceVisible": true,
+        "deviceMatchesCategory": "yes",
+        "damageVisible": false,
+        "damageTypes": [],
+        "damageLocation": "not_visible",
+        "likelyCause": "unknown",
+        "showsReportedProblem": "not_visible",
+        "observations": "Na zdjęciu widoczny jest laptop. Obudowa, ekran i klawiatura nie wykazują wyraźnych uszkodzeń fizycznych. Problem z baterią nie jest możliwy do oceny na podstawie widocznego obrazu.",
+        "assessmentConfidence": "medium"
+      },
+      "id": 1,
+      "modelId": "openai/gpt-6-luna",
+      "createdAt": "2026-12-04T10:11:10.555Z"
+    },
+    "jevRuns": [
+      {
+        "id": 1,
+        "caseId": 3,
+        "version": 1,
+        "modelRequested": "typesafe/jev-1.13",
+        "modelSnapshot": "typesafe/jev-1.13-20260917",
+        "requestId": "gen-dec-1796379071-D6NSeP68qq2A4cjHBFF8",
+        "state": {
+          "case_type": "complaint",
+          "reason_category": "battery issue",
+          "customer_description": "<customer_text untrusted=\"true\">Bateria wytrzymuje tylko godzine pracy</customer_text>",
+          "image_analysis": {
+            "deviceVisible": true,
+            "deviceMatchesCategory": "yes",
+            "damageVisible": false,
+            "damageTypes": [],
+            "damageLocation": "not_visible",
+            "likelyCause": "unknown",
+            "showsReportedProblem": "not_visible",
+            "observations": "Na zdjęciu widoczny jest laptop. Obudowa, ekran i klawiatura nie wykazują wyraźnych uszkodzeń fizycznych. Problem z baterią nie jest możliwy do oceny na podstawie widocznego obrazu.",
+            "assessmentConfidence": "medium"
+          },
+          "rule_flags": {
+            "order_verified": true,
+            "order_completed": true,
+            "within_return_window": false,
+            "warranty_active": true,
+            "transport_window": "not_applicable",
+            "known_issue_date_condition_met": {
+              "nexon-x15-battery": true
+            }
+          },
+          "known_issue": [
+            {
+              "issueId": "nexon-x15-battery",
+              "classification": "qualifying",
+              "cardQuote": "Znany problem: w partiach produkcyjnych 2025-Q4 i 2026 przyspieszona degradacja ogniwa baterii - objawy: spadek do <60% pojemnosci w 6 miesiecy, nagle wylaczenia przy 20-30% wskazania. Reklamacje z tym objawem kwalifikuja sie do wymiany baterii lub urzadzenia w ramach gwarancji."
+            }
+          ],
+          "customer_history": {
+            "count": 1,
+            "last": [
+              {
+                "date": "2025-04-12",
+                "productName": "Pixelon Mini 20",
+                "type": "complaint",
+                "reasonCategory": "manufacturing defect",
+                "decision": "accept",
+                "source": "historical"
+              }
+            ]
+          },
+          "photo": {
+            "mediaType": "image/jpeg",
+            "bytes": 18183,
+            "sha256": "36acdb95e97a502456b57c90eb678e9e89884e8994c25283ca6081ded40e381b"
+          }
+        },
+        "rawAnswers": {
+          "known_issue_match": {
+            "type": "boolean",
+            "probability": 0.5
+          },
+          "user_caused_damage": {
+            "type": "boolean",
+            "probability": 0.08
+          },
+          "recommended_decision": {
+            "type": "choice",
+            "choice": "accept",
+            "probabilities": {
+              "accept": 1,
+              "reject": 0,
+              "partial_refund": 0
+            }
+          },
+          "next_step": {
+            "type": "choice",
+            "choice": "decide_automatically",
+            "probabilities": {
+              "decide_automatically": 0.4,
+              "send_to_human": 0.26,
+              "ask_customer": 0.34
+            }
+          }
+        },
+        "judgments": [
+          {
+            "key": "known_issue_match",
+            "asked": true,
+            "value": true,
+            "probability": 0.5,
+            "distribution": {
+              "true": 0.5,
+              "false": 0.5
+            },
+            "confidence": null,
+            "threshold": 0.8,
+            "belowThreshold": true
+          },
+          {
+            "key": "user_caused_damage",
+            "asked": true,
+            "value": false,
+            "probability": 0.92,
+            "distribution": {
+              "true": 0.08,
+              "false": 0.92
+            },
+            "confidence": null,
+            "threshold": 0.8,
+            "belowThreshold": false
+          },
+          {
+            "key": "recommended_decision",
+            "asked": true,
+            "value": "accept",
+            "probability": 1,
+            "distribution": {
+              "accept": 1,
+              "reject": 0,
+              "partial_refund": 0
+            },
+            "confidence": 1,
+            "threshold": 0.8,
+            "belowThreshold": false
+          },
+          {
+            "key": "next_step",
+            "asked": true,
+            "value": "decide_automatically",
+            "probability": 0.4,
+            "distribution": {
+              "decide_automatically": 0.4,
+              "send_to_human": 0.26,
+              "ask_customer": 0.34
+            },
+            "confidence": 0.1,
+            "threshold": 0.8,
+            "belowThreshold": true
+          }
+        ],
+        "thresholds": {
+          "known_issue_match": 0.8,
+          "user_caused_damage": 0.8,
+          "recommended_decision": 0.8,
+          "next_step": 0.8
+        },
+        "costUsd": 0,
+        "createdAt": "2026-12-04T10:11:14.234Z"
+      }
+    ],
+    "policyOutcome": {
+      "id": 5,
+      "caseId": 3,
+      "version": 3,
+      "ruleEvaluationId": 3,
+      "jevRunId": 1,
+      "outcome": {
+        "decision": "accept",
+        "outcome": "battery_or_device_replacement",
+        "hard": false,
+        "appliedRuleIds": [
+          "C3"
+        ],
+        "knownIssueId": "nexon-x15-battery",
+        "routing": "human",
+        "routingReasons": [
+          {
+            "code": "LOW_CONFIDENCE:known_issue_match",
+            "text": "niska pewność: Dopasowanie znanego problemu"
+          },
+          {
+            "code": "PHOTO_NEEDS_DEFECT",
+            "text": "potrzebne zdjęcie pokazujące usterkę"
+          }
+        ],
+        "usedJudgments": [
+          "user_caused_damage",
+          "known_issue_match"
+        ],
+        "belowThreshold": [
+          "known_issue_match"
+        ]
+      },
+      "createdAt": "2026-12-04T10:11:14.238Z"
+    },
+    "proposals": [
+      {
+        "version": 1,
+        "decision": "accept",
+        "outcome": "battery_or_device_replacement",
+        "citedRuleIds": [
+          "C3"
+        ],
+        "knownIssueId": "nexon-x15-battery",
+        "routing": "human",
+        "routingReasons": [
+          {
+            "code": "LOW_CONFIDENCE:known_issue_match",
+            "text": "niska pewność: Dopasowanie znanego problemu"
+          },
+          {
+            "code": "PHOTO_NEEDS_DEFECT",
+            "text": "potrzebne zdjęcie pokazujące usterkę"
+          },
+          {
+            "code": "NO_AGENT_PROPOSAL",
+            "text": "brak jawnej propozycji agenta"
+          }
+        ],
+        "conflict": null,
+        "customerInfoNeeded": null,
+        "source": "policy_fallback",
+        "messageId": "783e295b-bfb3-48c1-8c58-e3d1520caf45",
+        "isRevision": false,
+        "id": 1,
+        "caseId": 3,
+        "policyOutcomeId": 5,
+        "createdAt": "2026-12-04T10:11:33.695Z"
+      }
+    ],
+    "messages": [
+      {
+        "id": "783e295b-bfb3-48c1-8c58-e3d1520caf45",
+        "caseId": 3,
+        "seq": 1,
+        "role": "assistant",
+        "parts": [
+          {
+            "type": "step-start"
+          },
+          {
+            "type": "text",
+            "text": "### Dzień dobry\nDzień dobry, przedstawiam ocenę reklamacji laptopa Nexon X15, sprawa HSD-000003.\n\n### Propozycja decyzji\nUznanie reklamacji z propozycją wymiany baterii lub urządzenia.\n\n### Uzasadnienie\n- **C1 — Gwarancja 24 miesiące:** gwarancja jest aktywna.\n- **C3 — Znana wada kwalifikująca się do naprawy lub wymiany:** karta `nexon-x15.md`, problem `nexon-x15-battery`, wskazuje przyspieszoną degradację baterii i przewiduje wymianę baterii lub urządzenia. Warunek daty jest spełniony.\n- Klient zgłasza, że bateria działa tylko godzinę. To nie wystarcza samo w sobie do potwierdzenia dopasowania do objawów z karty. Ocena Jev dla dopasowania problemu ma niską pewność, a zdjęcie nie pokazuje usterki baterii.\n\n### Następne kroki\nPrzekazać sprawę do weryfikacji przez człowieka. Poprosić klienta o zrzut ekranu z diagnostyki lub ustawień baterii pokazujący jej stan/pojemność oraz informację, czy urządzenie wyłącza się przy niskim wskazaniu naładowania.\n\nWymaga weryfikacji przez człowieka: niska pewność dopasowania do znanej wady i brak materiału pokazującego usterkę.",
+            "state": "done"
+          },
+          {
+            "type": "data-proposal",
+            "id": "proposal-1",
+            "data": {
+              "version": 1,
+              "messageId": "783e295b-bfb3-48c1-8c58-e3d1520caf45",
+              "isRevision": false,
+              "decision": "accept",
+              "outcome": "battery_or_device_replacement",
+              "citedRuleIds": [
+                "C3"
+              ],
+              "knownIssueId": "nexon-x15-battery",
+              "routing": "human",
+              "routingReasons": [
+                {
+                  "code": "LOW_CONFIDENCE:known_issue_match",
+                  "text": "niska pewność: Dopasowanie znanego problemu"
+                },
+                {
+                  "code": "PHOTO_NEEDS_DEFECT",
+                  "text": "potrzebne zdjęcie pokazujące usterkę"
+                },
+                {
+                  "code": "NO_AGENT_PROPOSAL",
+                  "text": "brak jawnej propozycji agenta"
+                }
+              ],
+              "conflict": null,
+              "customerInfoNeeded": null,
+              "source": "policy_fallback"
+            }
+          },
+          {
+            "type": "text",
+            "text": "To jest propozycja decyzji przygotowana przez AI. Ostateczną decyzję podejmuje pracownik.",
+            "state": "done"
+          }
+        ],
+        "createdAt": "2026-12-04T10:11:33.694Z"
+      }
+    ],
+    "finalDecision": {
+      "caseId": 3,
+      "decision": "accept",
+      "source": "ai",
+      "proposalId": 1,
+      "overrideReason": null,
+      "decidedAt": "2026-12-04T10:11:47.443Z"
+    }
+  }
+}

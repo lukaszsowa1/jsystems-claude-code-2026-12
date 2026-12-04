@@ -1,0 +1,19 @@
+{
+  "capture": {
+    "date": "2026-12-04",
+    "request": "POST /api/cases/3/decision {action:confirm}",
+    "httpStatus": 200,
+    "target": "npm run dev on localhost:3121, real OpenRouter model and Jev, synthetic case",
+    "appCommit": "19f0f71"
+  },
+  "body": {
+    "finalDecision": {
+      "caseId": 3,
+      "decision": "accept",
+      "source": "ai",
+      "proposalId": 1,
+      "overrideReason": null,
+      "decidedAt": "2026-12-04T10:11:47.443Z"
+    }
+  }
+}

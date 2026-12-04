@@ -1,0 +1,161 @@
+: captured 2026-12-04 from POST /api/cases/3/chat {"trigger":"initial-proposal"} on npm run dev (localhost:3121), real OpenRouter model, app commit 19f0f71, HTTP 200 text/event-stream; this comment line is ignored by SSE parsers
+data: {"type":"start","messageId":"783e295b-bfb3-48c1-8c58-e3d1520caf45"}
+
+data: {"type":"start-step"}
+
+data: {"type":"text-start","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"###"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" D"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"zie"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"ń"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" dob"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"ry"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"\n"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"D"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"zie"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"ń"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" dob"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"ry"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":","}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" przedstaw"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"iam"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" ocen"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"ę reklam"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"acji laptop"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"a Nex"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"on X"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"15,"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" sprawa"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" HSD"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"-000003"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":".\n\n### Pro"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"pozycja"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" decyzji\n"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"Uznanie"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" reklamacji z"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" propozycją"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" wym"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"iany baterii lub"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" urządzenia.\n\n###"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" Uzasadnienie\n"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"- **C1 —"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" Gwarancja "}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"24 miesiące:** gwaranc"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"ja jest akty"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"wna.\n- **C"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"3 — Znana wada kwalifik"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"ują"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"ca się do naprawy lub"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" wymiany:** karta `n"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"ex"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"on-x15.md`, problem `n"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"exon-x15-battery`, wsk"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"azuje przyspieszoną degrad"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"ację baterii i przewiduje wymianę"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" baterii lub urządzenia"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":". Warunek daty jest spełniony.\n"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"- Klient zg"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"łasza, że bateria działa tylko"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" godzinę. To nie wystarcza"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" samo w sobie do potwierdzenia dopas"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"owania do objawów"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" z karty. Ocena Jev dla"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" dopasowania problemu ma"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" niską pewność, a zdjęcie nie pokazuje uster"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"ki"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" baterii.\n\n### Następne kroki\nPrzek"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"azać spraw"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"ę do weryfikacji przez człowieka. Popros"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"ić klienta o zrzut ekranu z diagnostyki lub ustaw"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"ień baterii pokazujący jej stan/pojemność oraz inform"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"ację, czy urządzenie wyłącza się przy niskim wskaz"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"aniu naładowania.\n\nWymaga weryfikacji przez człowie"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":"ka: niska pewność dopasowania do znanej wady i brak materiału"}
+
+data: {"type":"text-delta","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT","delta":" pokazującego usterkę."}
+
+data: {"type":"text-end","id":"gen-1796379082-f5icanKHGXIbgXdQiWcT"}
+
+data: {"type":"finish-step"}
+
+data: {"type":"data-proposal","id":"proposal-1","data":{"version":1,"messageId":"783e295b-bfb3-48c1-8c58-e3d1520caf45","isRevision":false,"decision":"accept","outcome":"battery_or_device_replacement","citedRuleIds":["C3"],"knownIssueId":"nexon-x15-battery","routing":"human","routingReasons":[{"code":"LOW_CONFIDENCE:known_issue_match","text":"niska pewność: Dopasowanie znanego problemu"},{"code":"PHOTO_NEEDS_DEFECT","text":"potrzebne zdjęcie pokazujące usterkę"},{"code":"NO_AGENT_PROPOSAL","text":"brak jawnej propozycji agenta"}],"conflict":null,"customerInfoNeeded":null,"source":"policy_fallback"}}
+
+data: {"type":"text-start","id":"notice"}
+
+data: {"type":"text-delta","id":"notice","delta":"To jest propozycja decyzji przygotowana przez AI. Ostateczną decyzję podejmuje pracownik."}
+
+data: {"type":"text-end","id":"notice"}
+
+data: {"type":"data-panel","data":{"refresh":true},"transient":true}
+
+data: {"type":"finish"}
+
+data: [DONE]
+

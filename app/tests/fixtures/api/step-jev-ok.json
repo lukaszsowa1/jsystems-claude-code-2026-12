@@ -1,0 +1,199 @@
+{
+  "capture": {
+    "date": "2026-12-04",
+    "request": "POST /api/cases/3/steps/jev",
+    "httpStatus": 200,
+    "target": "npm run dev on localhost:3121, real OpenRouter model and Jev, synthetic case",
+    "appCommit": "19f0f71"
+  },
+  "body": {
+    "step": "jev",
+    "status": "done",
+    "jevRun": {
+      "id": 1,
+      "caseId": 3,
+      "version": 1,
+      "modelRequested": "typesafe/jev-1.13",
+      "modelSnapshot": "typesafe/jev-1.13-20260917",
+      "requestId": "gen-dec-1796379071-D6NSeP68qq2A4cjHBFF8",
+      "state": {
+        "case_type": "complaint",
+        "reason_category": "battery issue",
+        "customer_description": "<customer_text untrusted=\"true\">Bateria wytrzymuje tylko godzine pracy</customer_text>",
+        "image_analysis": {
+          "deviceVisible": true,
+          "deviceMatchesCategory": "yes",
+          "damageVisible": false,
+          "damageTypes": [],
+          "damageLocation": "not_visible",
+          "likelyCause": "unknown",
+          "showsReportedProblem": "not_visible",
+          "observations": "Na zdjęciu widoczny jest laptop. Obudowa, ekran i klawiatura nie wykazują wyraźnych uszkodzeń fizycznych. Problem z baterią nie jest możliwy do oceny na podstawie widocznego obrazu.",
+          "assessmentConfidence": "medium"
+        },
+        "rule_flags": {
+          "order_verified": true,
+          "order_completed": true,
+          "within_return_window": false,
+          "warranty_active": true,
+          "transport_window": "not_applicable",
+          "known_issue_date_condition_met": {
+            "nexon-x15-battery": true
+          }
+        },
+        "known_issue": [
+          {
+            "issueId": "nexon-x15-battery",
+            "classification": "qualifying",
+            "cardQuote": "Znany problem: w partiach produkcyjnych 2025-Q4 i 2026 przyspieszona degradacja ogniwa baterii - objawy: spadek do <60% pojemnosci w 6 miesiecy, nagle wylaczenia przy 20-30% wskazania. Reklamacje z tym objawem kwalifikuja sie do wymiany baterii lub urzadzenia w ramach gwarancji."
+          }
+        ],
+        "customer_history": {
+          "count": 1,
+          "last": [
+            {
+              "date": "2025-04-12",
+              "productName": "Pixelon Mini 20",
+              "type": "complaint",
+              "reasonCategory": "manufacturing defect",
+              "decision": "accept",
+              "source": "historical"
+            }
+          ]
+        },
+        "photo": {
+          "mediaType": "image/jpeg",
+          "bytes": 18183,
+          "sha256": "36acdb95e97a502456b57c90eb678e9e89884e8994c25283ca6081ded40e381b"
+        }
+      },
+      "rawAnswers": {
+        "known_issue_match": {
+          "type": "boolean",
+          "probability": 0.5
+        },
+        "user_caused_damage": {
+          "type": "boolean",
+          "probability": 0.08
+        },
+        "recommended_decision": {
+          "type": "choice",
+          "choice": "accept",
+          "probabilities": {
+            "accept": 1,
+            "reject": 0,
+            "partial_refund": 0
+          }
+        },
+        "next_step": {
+          "type": "choice",
+          "choice": "decide_automatically",
+          "probabilities": {
+            "decide_automatically": 0.4,
+            "send_to_human": 0.26,
+            "ask_customer": 0.34
+          }
+        }
+      },
+      "judgments": [
+        {
+          "key": "known_issue_match",
+          "asked": true,
+          "value": true,
+          "probability": 0.5,
+          "distribution": {
+            "true": 0.5,
+            "false": 0.5
+          },
+          "confidence": null,
+          "threshold": 0.8,
+          "belowThreshold": true
+        },
+        {
+          "key": "user_caused_damage",
+          "asked": true,
+          "value": false,
+          "probability": 0.92,
+          "distribution": {
+            "true": 0.08,
+            "false": 0.92
+          },
+          "confidence": null,
+          "threshold": 0.8,
+          "belowThreshold": false
+        },
+        {
+          "key": "recommended_decision",
+          "asked": true,
+          "value": "accept",
+          "probability": 1,
+          "distribution": {
+            "accept": 1,
+            "reject": 0,
+            "partial_refund": 0
+          },
+          "confidence": 1,
+          "threshold": 0.8,
+          "belowThreshold": false
+        },
+        {
+          "key": "next_step",
+          "asked": true,
+          "value": "decide_automatically",
+          "probability": 0.4,
+          "distribution": {
+            "decide_automatically": 0.4,
+            "send_to_human": 0.26,
+            "ask_customer": 0.34
+          },
+          "confidence": 0.1,
+          "threshold": 0.8,
+          "belowThreshold": true
+        }
+      ],
+      "thresholds": {
+        "known_issue_match": 0.8,
+        "user_caused_damage": 0.8,
+        "recommended_decision": 0.8,
+        "next_step": 0.8
+      },
+      "costUsd": 0,
+      "createdAt": "2026-12-04T10:11:14.234Z"
+    },
+    "policyOutcome": {
+      "id": 5,
+      "caseId": 3,
+      "version": 3,
+      "ruleEvaluationId": 3,
+      "jevRunId": 1,
+      "outcome": {
+        "decision": "accept",
+        "outcome": "battery_or_device_replacement",
+        "hard": false,
+        "appliedRuleIds": [
+          "C3"
+        ],
+        "knownIssueId": "nexon-x15-battery",
+        "routing": "human",
+        "routingReasons": [
+          {
+            "code": "LOW_CONFIDENCE:known_issue_match",
+            "text": "niska pewność: Dopasowanie znanego problemu"
+          },
+          {
+            "code": "PHOTO_NEEDS_DEFECT",
+            "text": "potrzebne zdjęcie pokazujące usterkę"
+          }
+        ],
+        "usedJudgments": [
+          "user_caused_damage",
+          "known_issue_match"
+        ],
+        "belowThreshold": [
+          "known_issue_match"
+        ]
+      },
+      "createdAt": "2026-12-04T10:11:14.238Z"
+    }
+  }
+}

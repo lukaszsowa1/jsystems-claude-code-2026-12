@@ -1,0 +1,15 @@
+{
+  "capture": {
+    "date": "2026-12-04",
+    "request": "POST /api/cases/4/steps/jev (image_analysis still pending)",
+    "httpStatus": 409,
+    "target": "npm run dev on localhost:3121, real OpenRouter model and Jev, synthetic case",
+    "appCommit": "19f0f71"
+  },
+  "body": {
+    "error": {
+      "code": "STEP_ORDER",
+      "message": "Najpierw zakończ lub pomiń krok: image_analysis"
+    }
+  }
+}
