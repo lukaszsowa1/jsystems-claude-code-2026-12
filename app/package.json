@@ -4,12 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "tsx scripts/tokens-to-css.ts",
     "dev": "next dev",
+    "prebuild": "tsx scripts/tokens-to-css.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx scripts/test-runner.ts"
+    "test": "tsx scripts/test-runner.ts",
+    "db:setup": "tsx scripts/db-setup.ts",
+    "db:reset": "tsx scripts/db-reset.ts",
+    "tokens": "tsx scripts/tokens-to-css.ts"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.195",

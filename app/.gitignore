@@ -47,3 +47,7 @@ eval/reports/*
 data/
 test-results/
 playwright-report/
+
+# worker scratch output
+*.log
+.playwright-cli/
