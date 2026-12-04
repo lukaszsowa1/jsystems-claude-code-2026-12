@@ -1,0 +1,52 @@
+# ADR-005: Delivery, Verification Cadence and Clarifications
+
+**Date:** 2026-12-04
+**Status:** Accepted (the product owner set the implementation goal on 2026-12-04 with the plan's proposals as defaults)
+**Relates to:** [`000-main-architecture.md`](000-main-architecture.md) D-09 and §10, [`001-decision-pipeline.md`](001-decision-pipeline.md) §3.4 and §3.7, [`003-frontend.md`](003-frontend.md) TAC-003-05, [implementation plan](../plans/hsd-copilot-implementation-plan.md) §4
+
+---
+
+## 1. Scope
+
+This ADR fixes the gaps the implementation plan found between the PRD, ADR-000…004 and `AGENTS.md`. It changes no product behaviour. Every item keeps D-09 intact: there are no LLM or Jev test doubles, and there is one `npm test` command.
+
+---
+
+## 2. Decisions
+
+### D-50 Scoped real runs per task, full run per phase gate
+**Context:** D-09 asks for a full `npm test` (about 150–250 paid model calls) before every runtime commit. `AGENTS.md` asks to verify the changed scope. The plan has about 35 commits.
+**Decision:** A task commit is verified by `npm test -- <filter>`. That run still starts with the real-endpoint preflight and runs lint and typecheck. A **full** `npm test` is mandatory at each delivery-phase gate before its pull request, and for the MVP.
+**Consequences:** (+) Cost and time per commit stay bounded, while every model-touching test is still real. (-) A regression outside the filter can surface only at the gate; gates are therefore small (one per delivery phase).
+
+### D-51 Stage manifest for stages that do not exist yet
+**Context:** D-09 requires "skipped = 0". E2E and evaluation stages do not exist before delivery phases P1c/P1d.
+**Decision:** `app/tests/stages.json` lists each stage and the delivery phase from which it is required, plus the current phase. A stage whose phase is not reached yet prints `not built (required from <phase>)` and is not counted as skipped. From the P1d gate on, every stage is required and skipped must be 0.
+
+### D-52 First-message latency is measured by the evaluation run
+**Context:** PRD AC-29 (≤ 60 s p95) had no automated measurement.
+**Decision:** The evaluation report records, per case, the time from case creation to the first streamed token and to the end of the first message, and reports the p95. The MVP gate checks it.
+
+### D-53 Lighthouse at UI gates
+**Decision:** TAC-003-05 is checked with `npx lighthouse` (desktop preset) at the P1c and P1d gates.
+
+### D-54 Tooling choices that the ADRs left open
+- TypeScript scripts (`db-setup.ts`, `run-eval.ts`, `tokens-to-css.ts`, the test runner) run with `tsx` unless the implementation research proves plain Node 24 type stripping handles the imports used. The choice is recorded in `app/AGENTS.md`.
+- `import/no-cycle` comes from an ESLint plugin compatible with ESLint flat config (`eslint-plugin-import-x` or the plugin the research confirms).
+- `create-next-app` is run in a temporary directory, and its files are moved into `app/`, keeping `app/README.md`.
+- OpenCode workers get Context7 through the repository `opencode.json` (remote MCP) and run with restricted edit and shell permissions.
+
+### D-55 Cost guard for real-endpoint runs
+**Decision:** The test runner prints the total model cost per run. The orchestrator pauses and asks the product owner when one full run exceeds USD 5 or the cumulative cost of the implementation plan exceeds USD 60.
+
+---
+
+## 3. Clarifications of existing decisions (no new architecture)
+
+| Topic | Clarification |
+|---|---|
+| Rule status mapping (ADR-001 §4 `RuleResults.items[].status`) | `ORDER`: verified_completed → pass, verified_not_completed → fail, not_found / not_provided → not_verified. `RETURN_WINDOW`: open → pass, closed → fail, complaints → not_applicable. `WARRANTY`: active → pass, expired → fail. `TRANSPORT_WINDOW`: within → pass, outside → fail, otherwise not_applicable. `DAYS_SINCE_PURCHASE`: pass (value only). `PRODUCT_CARD`: present → pass, absent / product_unknown → not_applicable. |
+| Return with window open, Jev `accept` and `user_caused_damage = true` | Not covered by ADR-001 §3.7 step 2, so the existing catch-all applies: decision `null`, routing `human`. |
+| Hard rule together with an unverified order | Strictest routing wins (ADR-001 §3.7 step 4): decision follows the hard rule, routing `human`. |
+| Evaluation set location | `app/eval/cases.jsonl` (the PRD path is relative to the application). |
+| Agent briefs | `docs/.agent-briefs/` is committed; `docs/.agent-briefs/logs/` is ignored. |

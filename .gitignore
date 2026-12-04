@@ -31,8 +31,10 @@ playwright/.cache/
 .codex/tmp/
 .codex/*.sqlite*
 
-# Private agent briefs and Java build artifacts
-.agent-briefs/
+# Private agent briefs at the root only; docs/.agent-briefs/ is committed (ADR-005), its logs are not.
+/.agent-briefs/
+docs/.agent-briefs/logs/
+# Java build artifacts
 **/target/
 *.class
 /.idea
