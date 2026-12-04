@@ -1,6 +1,7 @@
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import { experimental_decide, generateText, type Experimental_DecisionModel as DecisionModel } from 'ai';
 import sharp from 'sharp';
+import { costOf } from '../../src/server/openrouter/cost';
 import { recordModelCall, type ModelCallKind } from '../../src/server/telemetry/model-ledger';
 
 export const PREFLIGHT_FAILURE_MESSAGE =
@@ -24,19 +25,6 @@ const TIMEOUT_MS = 60_000;
 function envOrDefault(name: string, fallback: string): string {
   const value = process.env[name];
   return value && value.trim() !== '' ? value.trim() : fallback;
-}
-
-function costOf(providerMetadata: unknown): number | undefined {
-  const usage = (
-    providerMetadata as
-      | { openrouter?: { usage?: { cost?: unknown; costDetails?: { upstreamInferenceCost?: unknown } } } }
-      | undefined
-  )?.openrouter?.usage;
-  const cost = typeof usage?.cost === 'number' ? usage.cost : undefined;
-  const upstream = usage?.costDetails?.upstreamInferenceCost;
-  // OpenRouter reports cost 0 for some routes (e.g. BYOK); fall back to the upstream inference cost.
-  if (!cost && typeof upstream === 'number') return upstream;
-  return cost;
 }
 
 async function timed(
@@ -64,7 +52,7 @@ async function timed(
   if (!requestId) {
     throw new Error(`Preflight ${kind} (${model}): odpowiedź nie zawiera identyfikatora generacji`);
   }
-  const costUsd = costOf(out.providerMetadata);
+  const costUsd = costOf(out.providerMetadata) ?? undefined;
   recordModelCall({ kind, requestId, model: out.response.modelId, costUsd, durationMs });
   return {
     kind,
