@@ -56,6 +56,12 @@ This ADR fixes the gaps the implementation plan found between the PRD, ADR-000โ€
 
 ---
 
+### D-59 Jev receives a 256 px copy of the photo
+
+**Context:** ADR-001 D-11 sends Jev the compressed intake JPEG (longest side 1568 px). The real Jev endpoint (`typesafe/jev-1.13-20260917`) rejects that request with HTTP 400 `max_tokens_exceeded`; T14 probed 1568, 1024, 768, 704, 640, 600, 512 and 384 px, which all failed with a realistic Nexon X15 description, while 256 px passed repeatedly. The limit appears to be one token budget shared by the image and the text.
+**Decision:** `JevClient` downsizes its own copy of the photo to at most 256 px on the longest side (`JEV_IMAGE_MAX_DIMENSION`) before building the state. The stored intake JPEG and the vision step are unchanged (1568 px). This amends ADR-001 D-11 for the Jev input only.
+**Consequences:** photo-dependent Jev judgments rest on a small image; the vision model's analysis (full size) still reaches Jev as text. The margin at 256 px is unknown: a long description or customer history could exceed the budget again, which surfaces as a failed `jev` step (retry / skip per ADR-001 ยง3.1). The evaluation run (T26) reports such failures; if they occur, the follow-up is to trim the text parts, not to fake answers.
+
 ## 3. Clarifications of existing decisions (no new architecture)
 
 | Topic | Clarification |
