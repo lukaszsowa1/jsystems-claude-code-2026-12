@@ -39,6 +39,21 @@ This ADR fixes the gaps the implementation plan found between the PRD, ADR-000�
 ### D-55 Cost guard for real-endpoint runs
 **Decision:** The test runner prints the total model cost per run. The orchestrator pauses and asks the product owner when one full run exceeds USD 5 or the cumulative cost of the implementation plan exceeds USD 60.
 
+### D-56 Jev through `experimental_decide` (AI SDK 7.1)
+**Context:** The implementation research (T02a, verified in Context7) found that `ai@7.1.0`, the current release, exports the Decisions API as `experimental_decide`; `experimental_evaluate` exists only up to 7.0.x. ADR-001 D-13 names `experimental_evaluate`.
+**Decision:** Install `ai@7.1.x` and call `experimental_decide({ model: openrouter.decisionModel(JEV_MODEL), state: [...text/json parts, { type: 'file', mediaType: 'image/jpeg', data }], questions })` inside `JevClient`. Results: `answers[q].probability` (boolean), `answers[q].choice` + `probabilities` (choice), `providerMetadata.openrouter.answers[q].confidence`, `providerMetadata.openrouter.usage.cost`, `response.id` (request ID), `response.modelId` (served snapshot). D-13's direct-HTTP fallback stays valid.
+
+### D-57 First message streamed outside `useChat`'s send path
+**Context:** AI SDK UI 4.x has no documented way to start an assistant turn without a user message (T02a §5); ADR-003 §3.4 left this to implementation.
+**Decision:** For the `initial-proposal` trigger only, the client `POST`s `{ trigger: 'initial-proposal' }` to `/api/cases/{id}/chat` with `fetch`, reads the response with `readUIMessageStream` from `ai`, and mirrors each partial assistant message into the `useChat` instance with `setMessages`. Normal chat turns use `useChat.sendMessage` with `DefaultChatTransport` and `prepareSendMessagesRequest` sending only the last user message. No user bubble is ever created for the trigger.
+
+### D-58 Implementation details confirmed by research
+- Server streams use `createUIMessageStream` + `toUIMessageStream({ stream: result.stream, sendStart: false })` + `createUIMessageStreamResponse`, and persist in the UI stream `onEnd` callback (SDK 7 deprecates the `result.toUIMessageStreamResponse()` helpers).
+- Image parts for vision and Jev are `{ type: 'file', mediaType: 'image/jpeg', data: Uint8Array }`.
+- The cycle rule is `import-x/no-cycle` (`eslint-plugin-import-x`); lint runs through the ESLint CLI because Next 16 removed `next lint`.
+- Route handlers keep `export const runtime = 'nodejs'` (TAC-07); Cache Components stays disabled, so the export is allowed.
+- TypeScript scripts run with `tsx` (path aliases); `create-next-app@16.5.0` runs in a temporary directory with `--yes --ts --app --src-dir --tailwind --eslint --use-npm --import-alias "@/*"`, because it refuses a directory containing `README.md`.
+
 ---
 
 ## 3. Clarifications of existing decisions (no new architecture)
