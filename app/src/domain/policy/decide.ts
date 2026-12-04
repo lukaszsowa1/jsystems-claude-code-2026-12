@@ -117,7 +117,9 @@ export function decide(input: PolicyInput): PolicyOutcome {
       }
       escalate('human', 'R3_LATE');
       const s = fromJev('R3');
-      return { ...s, outcome: s.decision === null ? null : s.decision === 'reject' ? 'none' : 'refund' };
+      // ADR-001 §3.7: after the window the decision comes from Jev only above its threshold.
+      if (s.decision === null || below.includes('recommended_decision')) return { ...s, decision: null, outcome: null };
+      return { ...s, outcome: s.decision === 'reject' ? 'none' : 'refund' };
     }
     if (d.returnWindow === 'closed') return hardReject('R5');
     const dec = jevDecision();
