@@ -282,3 +282,7 @@ Status values: `todo` · `brief` (brief saved) · `running` · `review` · `done
 **First bounded task:** **T01** — write ADR-005 (Proposed), narrow `.gitignore`, add `opencode.json` (Context7 MCP + permissions, verified with one free-model call), enable issues and create T01–T35. Done when the four checks in its row pass and the human approves ADR-005.
 
 **Review gate for this plan:** the human reviews Sections 4, 7 and 10 and replies "approve" (optionally with changes). Until then no issue is created, no agent is launched and no code is written.
+
+## Gate log
+
+- **P1a (2026-12-04, `feat/p1a-foundation` at 484d3e6):** full `npm test` OK, vitest 274 passed / 0 failed / 0 skipped, domain coverage 99.28 % statements / 98.67 % branches, cost USD 0.000022 (ledger `tests/.ledger/2026-12-04T09-18-26-637Z.jsonl`, real vision/agent/Jev generation IDs). `npm run build` exit 0; `next start` ready in 479 ms, `/` serves `lang="pl"` with the business-date chip. Independent Opus review: no blocker or major; 3 minor findings fixed test-first in 9bf997d (committed on `feat/p1b-pipeline-api`, to be carried into the P1a PR). T19 (P1c row) was delivered early on this branch. Push/PR awaits human approval.
