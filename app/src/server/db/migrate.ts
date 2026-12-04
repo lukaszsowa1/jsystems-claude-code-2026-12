@@ -34,7 +34,7 @@ function migrationsDir(): string {
   } catch {
     /* bundled: fall through to cwd */
   }
-  candidates.push(path.resolve(process.cwd(), 'src/server/db/migrations'));
+  candidates.push(path.resolve(/* turbopackIgnore: true */ process.cwd(), 'src/server/db/migrations'));
   const found = candidates.find((d) => fs.existsSync(d));
   if (!found) throw new Error('Nie znaleziono katalogu migracji (src/server/db/migrations)');
   return found;
@@ -94,7 +94,7 @@ export function resolveSampleLoaderPath(): string {
     return getConfig().sampleDataLoader;
   } catch {
     return path.resolve(
-      process.cwd(),
+      /* turbopackIgnore: true */ process.cwd(),
       process.env.SAMPLE_DATA_LOADER?.trim() || '../course-materials/exercise-data/load-sqlite.mjs',
     );
   }

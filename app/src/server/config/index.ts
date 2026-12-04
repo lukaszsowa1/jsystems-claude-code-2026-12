@@ -7,7 +7,7 @@
 //   so secrets cannot leak through them.
 // - Relative paths (DATABASE_PATH, KB_DIR, SAMPLE_DATA_LOADER) resolve against the app root:
 //   process.cwd() when its package.json is named "hsd-app"; otherwise the nearest ancestor
-//   directory with that package.json; otherwise process.cwd().
+//   directory with that package.json; otherwise /* turbopackIgnore: true */ process.cwd().
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { z } from 'zod';
@@ -113,7 +113,7 @@ function packageName(pkgPath: string): unknown {
 }
 
 /** Pure: builds the config from an env map. `appRoot` defaults to the app root rule above. */
-export function loadConfig(env: Env, appRoot: string = findAppRoot(process.cwd())): Config {
+export function loadConfig(env: Env, appRoot: string = findAppRoot(/* turbopackIgnore: true */ process.cwd())): Config {
   const openrouterApiKey = required(env, 'OPENROUTER_API_KEY', nonEmptyString);
 
   const llmModel = optional(env, 'LLM_MODEL', nonEmptyString, 'oczekiwano niepustego identyfikatora modelu', 'openai/gpt-6-luna');

@@ -50,7 +50,7 @@ function findAppRoot(startDir: string): string {
 
 function defaultKbDir(): string {
   const configured = process.env.KB_DIR?.trim();
-  return resolve(findAppRoot(process.cwd()), configured ? configured : DEFAULT_KB_DIR);
+  return resolve(findAppRoot(/* turbopackIgnore: true */ process.cwd()), configured ? configured : DEFAULT_KB_DIR);
 }
 
 function productNameFor(file: string, fallback: string): string {

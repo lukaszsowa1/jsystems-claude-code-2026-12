@@ -1,6 +1,6 @@
 // Company policy documents (PRD 8.3) given to the decision agent.
 // Files live in <app root>/content/policies; the app root is the nearest directory
-// (starting at process.cwd()) whose package.json is named "hsd-app".
+// (starting at /* turbopackIgnore: true */ process.cwd()) whose package.json is named "hsd-app".
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import type { CaseType } from '@/domain/types';
@@ -36,7 +36,7 @@ function findAppRoot(startDir: string): string {
 export function loadPolicy(type: CaseType): string {
   const cached = cache.get(type);
   if (cached !== undefined) return cached;
-  const text = readFileSync(join(findAppRoot(process.cwd()), 'content', 'policies', FILES[type]), 'utf8');
+  const text = readFileSync(join(findAppRoot(/* turbopackIgnore: true */ process.cwd()), 'content', 'policies', FILES[type]), 'utf8');
   cache.set(type, text);
   return text;
 }

@@ -44,13 +44,13 @@ export function resolveDatabasePath(): string {
   try {
     return getConfig().databasePath;
   } catch {
-    return path.resolve(process.cwd(), process.env.DATABASE_PATH?.trim() || './data/lab.db');
+    return path.resolve(/* turbopackIgnore: true */ process.cwd(), process.env.DATABASE_PATH?.trim() || './data/lab.db');
   }
 }
 
 export function getDb(databasePath: string = resolveDatabasePath()): DatabaseSync {
   if (globalThis.__hsdDb?.isOpen) return globalThis.__hsdDb;
-  if (!fs.existsSync(databasePath)) throw new DbError('NO_SAMPLE_DATA', MISSING_SAMPLE_DATA_MESSAGE);
+  if (!fs.existsSync(/* turbopackIgnore: true */ databasePath)) throw new DbError('NO_SAMPLE_DATA', MISSING_SAMPLE_DATA_MESSAGE);
   const db = openDb(databasePath);
   try {
     if (!hasSampleTables(db)) throw new DbError('NO_SAMPLE_DATA', MISSING_SAMPLE_DATA_MESSAGE);
