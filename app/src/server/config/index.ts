@@ -159,6 +159,11 @@ export function getConfig(): Config {
   return cached;
 }
 
+/** Drops the memoised config so the next getConfig() re-reads process.env (tests that change env vars). */
+export function resetConfigForTests(): void {
+  cached = undefined;
+}
+
 /** Maps the four JEV_THRESHOLD_* values to JevKeys. */
 export function thresholds(config: Config): Thresholds {
   const byKey: Record<JevKey, number> = {
