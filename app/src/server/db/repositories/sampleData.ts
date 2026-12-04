@@ -83,7 +83,9 @@ export function listCategories(db: Db): string[] {
 export function getCustomerHistory(db: Db, customerId: number, limit: number): { count: number; entries: HistoryEntry[] } {
   const union = `
     SELECT c.created_at AS date, p.name AS product_name, c.type AS type, c.reason_category AS reason,
-           c.decision AS decision, 'historical' AS source, c.id AS ref
+           CASE c.decision WHEN 'accepted' THEN 'accept' WHEN 'rejected' THEN 'reject'
+             WHEN 'partial refund' THEN 'partial_refund' ELSE c.decision END AS decision,
+           'historical' AS source, c.id AS ref
     FROM complaints c
       JOIN orders o ON o.id = c.order_id
       JOIN products p ON p.id = c.product_id

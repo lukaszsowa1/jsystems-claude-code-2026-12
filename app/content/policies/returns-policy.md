@@ -7,7 +7,7 @@ All customers are consumers (B2B is out of scope). Cite rule IDs (R1–R6) in ju
 
 ## Definitions
 
-- **Signs of use**: visible traces that the device was used (wear, scratches, stains, missing protective films). Minor signs of use differ from a device that is clearly used or damaged.
+- **Signs of use**: visible traces that the device was used (for example wear, scratches or stains). Minor signs of use differ from a device that is clearly used or damaged.
 - **Complete**: the device and all accessories included with it are present. An accessory that the product card says is sold separately (for example the Nexon Tab S8 stylus) is not missing, and its absence does not make the device incomplete.
 - **Original box**: the manufacturer's packaging the device was delivered in.
 

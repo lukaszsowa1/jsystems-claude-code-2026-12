@@ -94,6 +94,8 @@ describe('getCustomerHistory', () => {
     const app = after.entries.filter((e) => e.source === 'app');
     expect(app).toHaveLength(1);
     expect(app[0].decision).toBe('reject');
+    // ADR-002 §4: sample `accepted`/`rejected`/`partial refund` are mapped to the app vocabulary in queries.
+    for (const e of after.entries) expect(['accept', 'reject', 'partial_refund']).toContain(e.decision);
     expect(app[0].type).toBe('complaint');
     expect(app[0].reasonCategory).toBe('battery issue');
     expect(app[0].productName).toBe('Nexon X15');

@@ -83,6 +83,13 @@ describe('decide - returns', () => {
     );
     expect(o).toMatchObject({ decision: 'reject', outcome: 'none', appliedRuleIds: ['R3'], routing: 'human' });
   });
+  it('R3: window closed with Jev accept below threshold -> decision null (ADR-001 §3.7)', () => {
+    const o = decide(
+      input({ reasonCategory: 'wrong item delivered', effectivePurchaseDate: CLOSED_DATE }, { recommended_decision: ['accept', 0.6] }),
+    );
+    expect(o).toMatchObject({ decision: null, outcome: null, appliedRuleIds: ['R3'], routing: 'human' });
+    expect(codes(o)).toEqual(expect.arrayContaining(['R3_LATE', 'NO_DECISION']));
+  });
   it('R3: window closed without Jev -> decision null, human', () => {
     const o = decide(input({ reasonCategory: 'wrong item delivered', effectivePurchaseDate: CLOSED_DATE }, null));
     expect(o).toMatchObject({ decision: null, outcome: null, routing: 'human' });
